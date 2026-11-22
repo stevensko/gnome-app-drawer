@@ -80,7 +80,7 @@ function promptText(title, initialText, onConfirm) {
   const dialog = new ModalDialog.ModalDialog({ destroyOnClose: true });
 
   const content = new St.BoxLayout({
-    vertical: true,
+    orientation: Clutter.Orientation.VERTICAL,
     style: 'spacing: 12px; padding: 6px 6px 12px 6px; min-width: 320px;'
   });
 
@@ -1446,7 +1446,7 @@ class VerticalScrollView extends St.ScrollView {
       y_align: Clutter.ActorAlign.CENTER,
       x_expand: false,
       y_expand: false,
-      vertical: true
+      orientation: Clutter.Orientation.VERTICAL
     });
 
     this.set_child(this._scrollBox);
