@@ -1,8 +1,8 @@
 {
   "description": "A heavily customized vertical app drawer: folders, app hiding, drag-and-drop reordering, and touchscreen support, on top of a vertical (rather than horizontal/paged) layout.",
-  "gettext-domain": "vertical-app-grid-max@local",
+  "gettext-domain": "app-drawer@stevensko",
   "name": "App Drawer",
-  "settings-schema": "org.gnome.shell.extensions.vertical-app-grid-max",
+  "settings-schema": "org.gnome.shell.extensions.app-drawer",
   "shell-version": [
     "48",
     "49",
@@ -57,6 +57,6 @@
     "98",
     "99"
   ],
-  "uuid": "vertical-app-grid-max@local",
+  "uuid": "app-drawer@stevensko",
   "version": 1
 }

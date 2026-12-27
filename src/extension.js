@@ -18,7 +18,7 @@ export default class VerticalAppGridExtension extends Extension {
     this._originalStates = new Map();
 
     if (!this._checkCompatibility()) {
-      console.warn('[vertical-app-grid-max] Shell internals this extension relies on ' +
+      console.warn('[app-drawer] Shell internals this extension relies on ' +
         '(Main.overview._overview._controls.appDisplay and friends) don\'t look the ' +
         'way this version of the extension expects -- probably a GNOME Shell update ' +
         'changed something upstream. Staying inactive rather than risking a crash; ' +
@@ -126,7 +126,7 @@ export default class VerticalAppGridExtension extends Extension {
       callback();
       return true;
     } catch (error) {
-      logError(error, `[vertical-app-grid-max] failed while ${description}`);
+      logError(error, `[app-drawer] failed while ${description}`);
       return false;
     }
   }

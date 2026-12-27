@@ -59,7 +59,7 @@ function getDistroIds() {
       });
     }
   } catch (error) {
-    logError(error, '[vertical-app-grid-max] failed to read /etc/os-release');
+    logError(error, '[app-drawer] failed to read /etc/os-release');
   }
 
   return _distroIds;

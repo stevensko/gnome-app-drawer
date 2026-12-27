@@ -8,9 +8,9 @@ for arg in "$@"; do
     [ "$arg" = "--bundle" ] && BUNDLE=1
 done
 
-NAME="vertical-app-grid-max"
-DOMAIN="local"
-ZIP_NAME="$NAME@$DOMAIN.zip"
+NAME="app-drawer"
+DOMAIN="stevensko"
+ZIP_NAME="$NAME@$DOMAIN.shell-extension.zip"
 
 echo ":: Compiling translations..."
 cd "$SCRIPT_DIR/src"

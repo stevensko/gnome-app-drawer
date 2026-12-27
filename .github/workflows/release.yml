@@ -1,0 +1,108 @@
+name: Release Extension
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. latest or v1.0.0)'
+        required: true
+        default: 'latest'
+        type: string
+      prerelease:
+        description: 'Mark as a pre-release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure build dependencies are installed
+        run: |
+          missing=()
+          command -v msgfmt >/dev/null 2>&1 || missing+=(gettext)
+          command -v zip >/dev/null 2>&1 || missing+=(zip)
+          command -v unzip >/dev/null 2>&1 || missing+=(unzip)
+          command -v glib-compile-schemas >/dev/null 2>&1 || missing+=(libglib2.0-bin)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
+
+      - name: Validate and bundle extension
+        id: bundle
+        run: |
+          set -euo pipefail
+
+          uuid="$(jq -er '.uuid' src/metadata.json)"
+          zip_name="${uuid}.shell-extension.zip"
+
+          glib-compile-schemas --dry-run --strict src/schemas
+
+          bash -e ./install.sh --bundle
+
+          test -s "$zip_name"
+          unzip -t "$zip_name"
+          unzip -l "$zip_name"
+
+          echo "zip_name=${zip_name}" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          ZIP_NAME: ${{ steps.bundle.outputs.zip_name }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            tag="$REF_NAME"
+          else
+            tag="latest"
+          fi
+
+          if [ -z "$tag" ]; then
+            echo "Error: release tag is empty." >&2
+            exit 1
+          fi
+
+          if [ "$tag" = "latest" ]; then
+            git tag -f latest "$COMMIT_SHA"
+            git push -f origin refs/tags/latest
+
+            if gh release view latest >/dev/null 2>&1; then
+              gh release upload latest "$ZIP_NAME" --clobber
+            else
+              gh release create latest "$ZIP_NAME" --title "Latest" --notes "Latest build from \`main\`."
+            fi
+          elif gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ZIP_NAME" --clobber
+          else
+            args=("$tag" "$ZIP_NAME" --title "$tag" --generate-notes)
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              args+=(--target "$COMMIT_SHA")
+            fi
+            if [ "$INPUT_PRERELEASE" = "true" ] || [[ "$tag" == *-* ]]; then
+              args+=(--prerelease)
+            fi
+            gh release create "${args[@]}"
+          fi
